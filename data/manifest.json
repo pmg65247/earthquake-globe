@@ -1,0 +1,105 @@
+{
+  "source": "USGS Earthquake Catalog (FDSN event service)",
+  "sourceUrl": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+  "license": "USGS data is public domain (https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+  "generated": "2026-12-25T06:00:00Z",
+  "start": "2025-12-25T06:00:00Z",
+  "end": "2026-12-25T06:00:00Z",
+  "windowDays": 365,
+  "count": 140811,
+  "maxMagnitude": 7.8,
+  "format": "events: [latitude, longitude, depthKm, magnitude, timeSec, usgsId, place]",
+  "months": [
+    {
+      "month": "2025-12",
+      "file": "months/2025-12.json",
+      "start": "2025-12-25T06:00:00Z",
+      "end": "2026-01-01T00:00:00Z",
+      "count": 2535
+    },
+    {
+      "month": "2026-01",
+      "file": "months/2026-01.json",
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-02-01T00:00:00Z",
+      "count": 13094
+    },
+    {
+      "month": "2026-02",
+      "file": "months/2026-02.json",
+      "start": "2026-02-01T00:00:00Z",
+      "end": "2026-03-01T00:00:00Z",
+      "count": 10305
+    },
+    {
+      "month": "2026-03",
+      "file": "months/2026-03.json",
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-04-01T00:00:00Z",
+      "count": 12225
+    },
+    {
+      "month": "2026-04",
+      "file": "months/2026-04.json",
+      "start": "2026-04-01T00:00:00Z",
+      "end": "2026-05-01T00:00:00Z",
+      "count": 12043
+    },
+    {
+      "month": "2026-05",
+      "file": "months/2026-05.json",
+      "start": "2026-05-01T00:00:00Z",
+      "end": "2026-06-01T00:00:00Z",
+      "count": 11632
+    },
+    {
+      "month": "2026-06",
+      "file": "months/2026-06.json",
+      "start": "2026-06-01T00:00:00Z",
+      "end": "2026-07-01T00:00:00Z",
+      "count": 11794
+    },
+    {
+      "month": "2026-07",
+      "file": "months/2026-07.json",
+      "start": "2026-07-01T00:00:00Z",
+      "end": "2026-08-01T00:00:00Z",
+      "count": 12225
+    },
+    {
+      "month": "2026-08",
+      "file": "months/2026-08.json",
+      "start": "2026-08-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "count": 12376
+    },
+    {
+      "month": "2026-09",
+      "file": "months/2026-09.json",
+      "start": "2026-09-01T00:00:00Z",
+      "end": "2026-10-01T00:00:00Z",
+      "count": 11786
+    },
+    {
+      "month": "2026-10",
+      "file": "months/2026-10.json",
+      "start": "2026-10-01T00:00:00Z",
+      "end": "2026-11-01T00:00:00Z",
+      "count": 11696
+    },
+    {
+      "month": "2026-11",
+      "file": "months/2026-11.json",
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-12-01T00:00:00Z",
+      "count": 10768
+    },
+    {
+      "month": "2026-12",
+      "file": "months/2026-12.json",
+      "start": "2026-12-01T00:00:00Z",
+      "end": "2026-12-25T06:00:00Z",
+      "count": 8332
+    }
+  ]
+}
