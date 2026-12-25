@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earthquake Globe — every quake of the last year</title>
+  <meta name="description" content="An interactive 3D globe that replays every earthquake of the past 365 days, day by day, from live USGS data.">
+  <meta name="theme-color" content="#04060c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23070912'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff8a3d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ff8a3d' stroke-opacity='.5' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <canvas id="globe" aria-label="3D globe with earthquakes of the past year"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3.5 9.5h17M3.5 14.5h17M12 3c3 2.6 3 15.4 0 18M12 3c-3 2.6-3 15.4 0 18"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Earthquake Globe</h1>
+      <p class="tagline">Every earthquake on Earth, one year, one spin</p>
+    </div>
+  </header>
+
+  <div id="status" class="status" data-state="loading" role="status" aria-live="polite">
+    <span class="status-dot"></span><span id="status-text">Loading data…</span>
+  </div>
+
+  <aside class="panel stats" aria-label="Statistics">
+    <div class="panel-head">
+      <span class="panel-title">Past 365 days</span>
+      <span class="muted mono" id="stats-range"></span>
+    </div>
+
+    <div class="stat-row two">
+      <div class="stat">
+        <div class="stat-label">Total quakes</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">On globe now</div>
+        <div class="stat-value accent" id="stat-shown">—</div>
+      </div>
+    </div>
+
+    <div class="biggest">
+      <div class="stat-label">Biggest quake</div>
+      <div class="biggest-line">
+        <span class="mag-badge" id="stat-big-mag">M —</span>
+        <span class="biggest-place" id="stat-big-place">—</span>
+      </div>
+      <div class="muted mono small" id="stat-big-date"></div>
+    </div>
+
+    <div class="last24">
+      <div class="stat-label">Last 24 hours</div>
+      <div class="stat-value small-value" id="stat-24h">—</div>
+    </div>
+
+    <div class="regions">
+      <div class="stat-label">Top regions</div>
+      <ol id="regions" class="region-list"></ol>
+    </div>
+  </aside>
+
+  <aside class="panel controls" aria-label="Controls">
+    <div class="control">
+      <div class="control-head">
+        <label for="mag">Minimum magnitude</label>
+        <output class="mono" id="mag-out" for="mag">All</output>
+      </div>
+      <input id="mag" type="range" min="-1" max="7" step="0.5" value="-1" aria-describedby="mag-out">
+      <div class="ticks" aria-hidden="true"><span>all</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7+</span></div>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>Colour by</span>
+        <div class="segmented" role="group" aria-label="Colour mode">
+          <button type="button" data-mode="depth" class="active" aria-pressed="true">Depth</button>
+          <button type="button" data-mode="magnitude" aria-pressed="false">Magnitude</button>
+        </div>
+      </div>
+      <div class="legend" id="legend">
+        <div class="legend-bar" id="legend-bar"></div>
+        <div class="legend-labels mono" id="legend-labels"></div>
+      </div>
+    </div>
+
+    <div class="control actions">
+      <button type="button" id="reset-view" class="ghost">Reset view</button>
+      <button type="button" id="refresh" class="ghost">Reload year from USGS</button>
+    </div>
+    <p class="hint">Drag to spin · scroll to zoom · hover a quake · <kbd>Space</kbd> to play</p>
+  </aside>
+
+  <footer class="panel timeline" aria-label="Timeline">
+    <button type="button" id="play" class="play" aria-label="Play">
+      <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor"/></svg>
+      <svg class="icon-replay" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.7 9h-2.2A5 5 0 1 1 12 7v3l4.5-4L12 2z" fill="currentColor"/></svg>
+    </button>
+    <div class="time-main">
+      <div class="time-head">
+        <span id="date-label" class="date-label">—</span>
+        <span class="muted mono" id="day-label">Day 0 / 365</span>
+      </div>
+      <input id="scrub" type="range" min="0" max="365" step="1" value="0" aria-label="Time of the year">
+    </div>
+    <div class="segmented speeds" role="group" aria-label="Playback speed">
+      <button type="button" data-speed="1" class="active" aria-pressed="true">1×</button>
+      <button type="button" data-speed="2" aria-pressed="false">2×</button>
+      <button type="button" data-speed="4" aria-pressed="false">4×</button>
+    </div>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden>
+    <div class="tt-place" id="tt-place"></div>
+    <div class="tt-grid">
+      <span class="tt-key">Magnitude</span><span class="tt-val"><b id="tt-mag"></b></span>
+      <span class="tt-key">Depth</span><span class="tt-val" id="tt-depth"></span>
+      <span class="tt-key">Time</span><span class="tt-val" id="tt-time"></span>
+    </div>
+    <a id="tt-link" class="tt-link" href="#" target="_blank" rel="noopener noreferrer">View on USGS <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div id="fatal" class="fatal" hidden></div>
+
+  <noscript><div class="fatal">This globe needs JavaScript and WebGL.</div></noscript>
+
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
