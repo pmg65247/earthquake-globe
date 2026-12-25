@@ -1,0 +1,26 @@
+{
+  "name": "earthquake-globe",
+  "version": "1.0.0",
+  "description": "Interactive 3D globe replaying every earthquake of the past year from live USGS data.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "snapshot": "node scripts/build_snapshot.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "three": "^0.170.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://github.com/pmg65247/earthquake-globe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pmg65247/earthquake-globe.git"
+  }
+}
