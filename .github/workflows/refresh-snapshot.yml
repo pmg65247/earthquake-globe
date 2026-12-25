@@ -1,0 +1,67 @@
+name: Refresh snapshot
+
+# Rebuilds the bundled USGS snapshot, restores vendor/ files if they are missing,
+# and takes a fresh screenshot. Runs when the snapshot builder or the month files
+# change, or by hand from the Actions tab.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - 'scripts/build_snapshot.mjs'
+      - 'scripts/vendor.mjs'
+      - 'scripts/screenshot.mjs'
+      - '.github/workflows/refresh-snapshot.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Vendor Three.js and Earth textures
+        run: npm run vendor
+
+      - name: Rebuild the USGS snapshot (last 365 days)
+        run: npm run snapshot
+
+      - name: Install headless Chromium for the screenshot
+        run: npx playwright install --with-deps chromium
+
+      - name: Serve the site and take the screenshot
+        run: |
+          npm start > /tmp/server.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:8080/ > /dev/null && break
+            sleep 0.5
+          done
+          npm run screenshot
+
+      - name: Commit changed data, vendor files and screenshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data vendor screenshot.png
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "chore: refresh USGS snapshot and screenshot [skip ci]"
+            git push
+          fi
