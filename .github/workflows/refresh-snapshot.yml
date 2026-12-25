@@ -20,11 +20,12 @@ permissions:
 
 concurrency:
   group: refresh-snapshot
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -42,10 +43,28 @@ jobs:
       - name: Rebuild the USGS snapshot (last 365 days)
         run: npm run snapshot
 
-      - name: Install headless Chromium for the screenshot
-        run: npx playwright install --with-deps chromium
+      - name: Commit snapshot and vendor files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data vendor
+          if git diff --cached --quiet; then
+            echo "Snapshot unchanged."
+          else
+            git commit -m "chore: add vendored assets and USGS snapshot [skip ci]"
+            git push
+          fi
+
+      - name: Install headless Chromium (best effort)
+        id: browser
+        continue-on-error: true
+        timeout-minutes: 9
+        run: |
+          timeout 420 npx playwright install --with-deps chromium || timeout 180 npx playwright install chromium
 
       - name: Serve the site and take the screenshot
+        if: steps.browser.outcome == 'success'
+        timeout-minutes: 5
         run: |
           npm start > /tmp/server.log 2>&1 &
           for i in $(seq 1 40); do
@@ -54,14 +73,14 @@ jobs:
           done
           npm run screenshot
 
-      - name: Commit changed data, vendor files and screenshot
+      - name: Commit refreshed screenshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data vendor screenshot.png
+          git add screenshot.png
           if git diff --cached --quiet; then
-            echo "Nothing changed."
+            echo "Screenshot unchanged."
           else
-            git commit -m "chore: refresh USGS snapshot and screenshot [skip ci]"
+            git commit -m "chore: refresh screenshot [skip ci]"
             git push
           fi
